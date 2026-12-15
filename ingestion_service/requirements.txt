@@ -1,2 +1,3 @@
 fastapi==0.168.0
 uvicorn==0.57.0
+llama-index-readers-docling==0.6.0

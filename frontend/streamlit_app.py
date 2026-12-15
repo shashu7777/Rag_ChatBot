@@ -19,7 +19,7 @@ st.write(
 # -----------------------------
 # Backend configuration
 # -----------------------------
-API_URL = "http://localhost:8000/api/documents/upload"
+API_URL = " http://127.0.0.1:8000/api/upload"
 
 # -----------------------------
 # PDF uploader

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.routes import router
+from ingestion_service.app.api.routes import router
 
 
 app = FastAPI(
