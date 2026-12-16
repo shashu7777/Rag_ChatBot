@@ -41,4 +41,4 @@ async def upload_documents(
     results = await ingestion_service.ingest_documents(files)
     
 
-    return {}
+    return {"results":results}
