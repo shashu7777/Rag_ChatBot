@@ -2,3 +2,4 @@ fastapi==0.168.0
 uvicorn==0.57.0
 llama-index-readers-docling==0.6.0
 llama-index-core==0.14.26
+llama-index-embeddings-google-genai==0.7.0

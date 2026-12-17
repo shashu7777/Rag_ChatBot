@@ -1,10 +1,14 @@
 from llama_index.core.ingestion import IngestionPipeline
 from llama_index.core.node_parser import SentenceSplitter
-
+from ingestion_service.app.embedding.embedding_factory import EmbeddingFactory
 
 class DocumentIngestionPipeline:
 
     def __init__(self):
+        
+        self.embedding_model = (
+            EmbeddingFactory.create_embedding_model()
+        )
 
         self.pipeline = IngestionPipeline(
 
@@ -13,7 +17,8 @@ class DocumentIngestionPipeline:
                 SentenceSplitter(
                     chunk_size=512,
                     chunk_overlap=50
-                )
+                ),
+                self.embedding_model
 
             ]
 
