@@ -78,21 +78,10 @@ class IngestionService:
                 all_documents
             )
 
-            for result in results:
-
-                if result["status"] == "parsed":
-
-                    result["chunk_count"] = sum(
-                        1 for node in nodes
-                        if node.metadata.get("document_id") == result["document_id"]
-                    )
-
         else:
 
             nodes = []
 
         return {
-            "results": results,
-            "total_parsed_documents": len(all_documents),
-            "total_chunks": len(nodes)
+            "nodes": nodes
         }
