@@ -10,10 +10,12 @@ load_dotenv(BASE_DIR / ".env")
 
 class VectorStoreConfig:
 
-    PERSIST_DIR = BASE_DIR / os.getenv(
-        "CHROMA_PERSIST_DIR",
-        "storage/chroma"
-    )
+    PERSIST_DIR = (
+        BASE_DIR / os.getenv(
+            "CHROMA_PERSIST_DIR",
+            "../shared_storage/chroma"
+        )
+    ).resolve()
 
     COLLECTION_NAME = os.getenv(
         "CHROMA_COLLECTION_NAME",
