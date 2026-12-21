@@ -7,70 +7,82 @@ from ingestion_service.app.document_processing.parser import PDFParser
 from ingestion_service.app.ingestion.ingestion_pipeline import DocumentIngestionPipeline
 
 
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
 class IngestionService:
 
     def __init__(self):
-        
-        self.project_root = Path(__file__).resolve().parents[2]
 
-        self.storage_dir = self.project_root / "storage" / "uploaded_documents"
-
+        self.storage_dir = BASE_DIR / "storage" / "uploaded_documents"
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
         self.parser = PDFParser()
-
         self.ingestion_pipeline = DocumentIngestionPipeline()
-
 
     async def ingest_documents(self, files: List[UploadFile]):
 
-        results = []
-
         all_documents = []
+        upload_results = []
 
         for file in files:
 
-            document_id = str(uuid.uuid4())
+            filename = Path(file.filename or "uploaded.pdf").name
 
-            filename = file.filename
+            upload_id = str(uuid.uuid4())
 
-            file_path = self.storage_dir / f"{document_id}.pdf"
+            file_path = self.storage_dir / f"{upload_id}.pdf"
 
-            try:
+            with open(file_path, "wb") as pdf_file:
 
-                with open(file_path, "wb") as pdf_file:
+                while True:
+                    chunk = await file.read(1024 * 1024)
 
-                    while chunk := await file.read(1024 * 1024):
-                        pdf_file.write(chunk)
+                    if not chunk:
+                        break
 
-                parsed_documents = self.parser.parse(str(file_path))
+                    pdf_file.write(chunk)
 
-                for document in parsed_documents:
+            parsed_documents = self.parser.parse(str(file_path))
+            
+            stable_document_id = str(
+                uuid.uuid5(
+                    uuid.NAMESPACE_URL,
+                    f"pdf:{filename.casefold()}"
+                )
+            )
+            
+            print("DOCUMENT ID: ", stable_document_id)
 
-                    document.metadata.update({
-                        "document_id": document_id,
-                        "file_name": filename
-                    })
+            for index, document in enumerate(parsed_documents):
 
-                all_documents.extend(parsed_documents)
-                
-                print("ALL DOCUMENTS: ", all_documents)
+                document.id_ = f"{stable_document_id}_{index}"
 
-                results.append({
-                    "document_id": document_id,
-                    "filename": filename,
-                    "status": "parsed",
-                    "parsed_document_count": len(parsed_documents)
+                volatile_metadata = [
+                    "file_path",
+                    "file_directory",
+                    "file_size",
+                    "creation_date",
+                    "last_modified_date",
+                    "last_accessed_date"
+                ]
+
+                for key in volatile_metadata:
+                    document.metadata.pop(key, None)
+
+                document.metadata.update({
+                    "document_id": stable_document_id,
+                    "file_name": filename
                 })
 
-            except Exception as e:
+                all_documents.append(document)
 
-                results.append({
-                    "document_id": document_id,
-                    "filename": filename,
-                    "status": "failed",
-                    "error": str(e)
-                })
+            upload_results.append({
+                "upload_id": upload_id,
+                "document_id": stable_document_id,
+                "filename": filename,
+                "parsed_documents": len(parsed_documents)
+            })
 
         if all_documents:
 
@@ -79,9 +91,10 @@ class IngestionService:
             )
 
         else:
-
             nodes = []
 
         return {
-            "nodes": nodes
+            "status": "success",
+            "documents": upload_results,
+            "new_chunks_processed": len(nodes)
         }

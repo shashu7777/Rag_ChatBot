@@ -15,6 +15,7 @@ class EmbeddingFactory:
     def create_embedding_model():
 
         api_key = os.getenv("GOOGLE_API_KEY")
+        print("API KEY: ", api_key)
 
         model_name = os.getenv(
             "GEMINI_EMBEDDING_MODEL",
